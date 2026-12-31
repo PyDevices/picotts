@@ -70,7 +70,7 @@ omip.install("picotts", prompt=False)
 The index installs `_picotts.mpy` and its `picotts.mpy` wrapper together.
 The builds target MicroPython v1.29.0, for x64 (181.7 KB), Xtensa
 Windowed (144.8 KB) for the ESP32-S3, RISC-V (177.1 KB) for the ESP32-P4,
-and ARM Cortex-M33 (135.1 KB) for the RP2350. The example also uses `audiocore`, `audiomixer`,
+and ARM Cortex-M33 (135.3 KB) for the RP2350. The example also uses `audiocore`, `audiomixer`,
 `audiodev`, `multimer`, and a configured `board_peripherals.audio_out` role.
 
 On a stock board, copy both voice files to `/voices/picotts/`. On a
