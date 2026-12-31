@@ -4,11 +4,11 @@
 
 """picotts on the unix port and on CPython: the engine renders speech, and the API around it.
 
-Run with the unix MicroPython built with --modules picotts, and the folder
-holding en_US_ta.bin and en_US_lh0_sg.bin:
+Run with a unix MicroPython built with picotts, py/ on MICROPYPATH, and the
+folder holding en_US_ta.bin and en_US_lh0_sg.bin:
 
-    builds/unix/standard/micropython -X heapsize=12M \\
-        modules/picotts/tests/test_picotts.py <voice folder> [out.wav]
+    MICROPYPATH=py micropython -X heapsize=12M \\
+        tests/test_picotts.py <voice folder> [out.wav]
 
 Or with CPython, with the _picotts extension built from src/cpython/_picotts.c
 and py/ on PYTHONPATH.
