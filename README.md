@@ -102,7 +102,10 @@ with a file-backed audio output. On a stock T-Embed S3 with 8 MB octal
 PSRAM, the engine rendered the same three sentences offline. On stock
 v1.29.0 firmware, an ESP32-P4 with 32 MB of PSRAM and a Pimoroni Pico Plus 2 W
 with 8 MB rendered speech sample for sample the same as the Unix build, at
-about 3.3 and 1.5 times real time. The full
+about 3.3 and 1.5 times real time. Playback through the mixer hasn't been
+tested on either: on the P4 board used, stock `machine.I2S` doesn't take the
+master clock its ES8311 codec needs, and the Pico Plus 2 W has no audio
+output, nor is there an ARM Cortex-M `audiomixer` yet. The full
 example ran out of memory while loading the native mixer and engine
 together, so PSRAM capacity alone is insufficient for this setup.
 
