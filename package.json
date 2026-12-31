@@ -1,4 +1,5 @@
 {
+  "version": "0.2.0",
   "description": "SVOX Pico text to speech for MicroPython",
   "stands_in_for": "picotts",
   "native_release": {
