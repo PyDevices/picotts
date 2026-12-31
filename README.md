@@ -73,6 +73,9 @@ Windowed (144.8 KB) for the ESP32-S3, RISC-V (177.1 KB) for the ESP32-P4,
 and ARM Cortex-M33 (135.3 KB) for the RP2350. The example also uses `audiocore`, `audiomixer`,
 `audiodev`, `multimer`, and a configured `board_peripherals.audio_out` role.
 
+See [picotts in the native module catalogue](https://pydevices.github.io/native-modules/#picotts)
+for the boards and platforms it has been tested on.
+
 On a stock board, copy both voice files to `/voices/picotts/`. On a
 Wi-Fi board you can install them there with `mip`:
 
