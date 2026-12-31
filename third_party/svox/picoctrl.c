@@ -799,7 +799,7 @@ picodata_step_result_t picoctrl_engFetchOutputItemBytes(
  * @callgraph
  * @callergraph
  */
-picodata_step_result_t picoctrl_getLastScheduledPU(
+pico_status_t picoctrl_getLastScheduledPU(
         picoctrl_Engine this
         )
 {
@@ -808,7 +808,7 @@ picodata_step_result_t picoctrl_getLastScheduledPU(
         return PICO_ERR_OTHER;
     }
     ctrl = (ctrl_subobj_t *) ((*this).control->subObj);
-    return (picodata_step_result_t) ctrl->curPU;
+    return (pico_status_t) ctrl->curPU;
 }/*picoctrl_getLastScheduledPU*/
 
 /**
@@ -820,7 +820,7 @@ picodata_step_result_t picoctrl_getLastScheduledPU(
  * @callgraph
  * @callergraph
  */
-picodata_step_result_t picoctrl_getLastProducedItemType(
+pico_status_t picoctrl_getLastProducedItemType(
         picoctrl_Engine this
         )
 {
@@ -829,7 +829,7 @@ picodata_step_result_t picoctrl_getLastProducedItemType(
         return PICO_ERR_OTHER;
     }
     ctrl = (ctrl_subobj_t *) ((*this).control->subObj);
-    return (picodata_step_result_t) ctrl->lastItemTypeProduced;
+    return (pico_status_t) ctrl->lastItemTypeProduced;
 }/*picoctrl_getLastProducedItemType*/
 
 
