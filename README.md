@@ -29,6 +29,11 @@ sentences and prints how long each took.
   plain `MemoryError` when the allocation does. An ESP32-S3 or P4
   with 8 MB or more is comfortable, and so is an RP2350 board with 8 MB of
   PSRAM, such as the Pimoroni Pico Plus 2 W, whose release firmware has it.
+- **On an ESP32-S3, room for the native code.** The `xtensawin` engine
+  loads into one free block of about 145 KB of executable memory, which is
+  separate from PSRAM. Some stock S3 firmware has less: on official v1.29.0
+  for the FeatherS3 the largest block is 98,304 B, so the import raises
+  `MemoryError`. Firmware built with picotts doesn't need that block.
 - **Firmware built with picotts, or a native `.mpy` on stock MicroPython.**
   [Building it into firmware](#build-it-into-firmware) adds about 170 KB of
   engine code to the image. MicroPython only: on CircuitPython, use
