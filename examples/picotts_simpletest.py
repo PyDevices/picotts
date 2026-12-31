@@ -10,9 +10,10 @@ took to say.
 
 Needs: a board with PSRAM and a speaker or I2S amplifier, picotts built into
 the firmware or installed as a native .mpy, a board config with an audio_out
-role, and the en-US voice files (see the README for where they go). On
-CPython, install omnipython-desktop and omnipython-audiodsp for the engine and
-voice.
+role, and the en-US voice files (see the README for where they go). On an
+ESP32-S3 the native .mpy also needs one free block of about 145 KB of
+executable memory, which some stock firmware doesn't have. On CPython,
+install omnipython-desktop and omnipython-audiodsp for the engine and voice.
 
 Run it:
     mcuctl run picotts_simpletest.py
