@@ -8,9 +8,9 @@ renders 16 kHz speech, and the board's audio output plays it. The output is
 opened at 16 kHz because it doesn't resample. Each sentence prints how long it
 took to say.
 
-Needs: a board with PSRAM and a speaker or I2S amplifier, firmware built with
-the picotts module, a board config with an audio_out role, and the en-US voice
-files in /lib/picotts/. On CPython, install omnipython-desktop and
+Needs: a board with PSRAM and a speaker or I2S amplifier, picotts built into
+the firmware or installed as a native .mpy, a board config with an audio_out
+role, and the en-US voice files (see the README for where they go). On CPython, install omnipython-desktop and
 omnipython-audiodsp for the engine and voice.
 
 Run it:

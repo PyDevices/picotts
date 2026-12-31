@@ -23,8 +23,10 @@ sentences and prints how long each took.
 ## What you need
 
 - **A board with PSRAM.** The engine's work area is 1.1 MB and the voice
-  1.43 MB, about 2.5 MB together. On a board without PSRAM, `TTS()` raises
-  `MemoryError` saying so before it allocates anything. An ESP32-S3 or P4
+  1.43 MB, about 2.5 MB together. With picotts built into firmware, `TTS()`
+  on a board without PSRAM raises `MemoryError` saying so before it
+  allocates anything; the native `.mpy` can't tell, so it fails with a
+  plain `MemoryError` when the allocation does. An ESP32-S3 or P4
   with 8 MB or more is comfortable, and so is an RP2350 board with 8 MB of
   PSRAM, such as the Pimoroni Pico Plus 2 W, whose release firmware has it.
 - **Firmware built with picotts, or a native `.mpy` on stock MicroPython.**
@@ -66,8 +68,9 @@ omip.install("picotts", prompt=False)
 ```
 
 The index installs `_picotts.mpy` and its `picotts.mpy` wrapper together.
-The builds target MicroPython v1.29.0, for x64 (181.7 KB) and Xtensa
-Windowed (144.8 KB), which covers the ESP32-S3. The example also uses `audiocore`, `audiomixer`,
+The builds target MicroPython v1.29.0, for x64 (181.7 KB), Xtensa
+Windowed (144.8 KB) for the ESP32-S3, RISC-V (177.1 KB) for the ESP32-P4,
+and ARM Cortex-M33 (135.1 KB) for the RP2350. The example also uses `audiocore`, `audiomixer`,
 `audiodev`, `multimer`, and a configured `board_peripherals.audio_out` role.
 
 On a stock board, copy both voice files to `/voices/picotts/`. On a
@@ -96,7 +99,10 @@ beside `picotts.mpy` takes import precedence over the wrapper.
 
 The stock MicroPython v1.29.0 Unix example rendered all three sentences
 with a file-backed audio output. On a stock T-Embed S3 with 8 MB octal
-PSRAM, the engine rendered the same three sentences offline. The full
+PSRAM, the engine rendered the same three sentences offline. On stock
+v1.29.0 firmware, an ESP32-P4 with 32 MB of PSRAM and a Pimoroni Pico Plus 2 W
+with 8 MB rendered speech sample for sample the same as the Unix build, at
+about 3.3 and 1.5 times real time. The full
 example ran out of memory while loading the native mixer and engine
 together, so PSRAM capacity alone is insufficient for this setup.
 
@@ -107,7 +113,8 @@ make -C natmod MPY_DIR=/path/to/micropython ARCH=x64
 ```
 
 The x64 build uses the host compiler; `ARCH=xtensawin` needs Espressif's
-Xtensa toolchain. A `picotts` package folder or `picotts.py` earlier on the
+Xtensa toolchain, `ARCH=rv32imc` a RISC-V GCC, and `ARCH=armv7emsp`
+`arm-none-eabi-gcc`. A `picotts` package folder or `picotts.py` earlier on the
 module path takes precedence over the compiled wrapper. Each
 [release](https://github.com/PyDevices/picotts/releases) carries the native
 files.
