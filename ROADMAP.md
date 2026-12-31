@@ -6,6 +6,9 @@ missing for you, open an
 
 ## Planned
 
-- Native builds for RISC-V and ARM chips, each published once it passes on a
-  board with stock MicroPython. The ARM builds first need a fix in the engine,
-  which stores a negative status in an enum that ARM compilers keep unsigned.
+- A native build for Cortex-M0+ chips such as the RP2040 (`armv6m`),
+  published once it passes on a board with stock MicroPython.
+- Speech out of the speaker on stock MicroPython. The engine runs there, but
+  stock `machine.I2S` can't drive the master clock some codecs need.
+- `TTS()` names PSRAM as the problem when memory runs short in the native
+  build too; there `_picotts.psram()` can't tell and returns -1.
