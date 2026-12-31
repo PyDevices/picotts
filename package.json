@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "SVOX Pico text to speech for MicroPython",
   "stands_in_for": "picotts",
   "native_release": {
@@ -7,7 +7,9 @@
     "mpy": "6.3",
     "archs": [
       "x64",
-      "xtensawin"
+      "xtensawin",
+      "rv32imc",
+      "armv7emsp"
     ],
     "asset": "_picotts-{arch}.mpy",
     "module": "_picotts.mpy",

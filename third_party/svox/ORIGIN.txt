@@ -24,6 +24,11 @@ Changes:
 
 3. PyDevices bounded markup attribute and tag-name handling in picotok.c
    and added formatting for the MicroPython native runtime in picopal.c.
+4. PyDevices made picoctrl_getLastScheduledPU() and
+   picoctrl_getLastProducedItemType() in picoctrl.c and picoctrl.h return
+   pico_status_t instead of picodata_step_result_t. Both return
+   PICO_ERR_OTHER (-999) on a bad handle, which the enum can't hold where
+   GCC packs enums into a byte, as it does for ARM Cortex-M.
 
 picotts builds with PICO_PLATFORM=PICO_CIRCUITPY on every port: the voice is
 read into memory by the Python side and handed to the engine, so nothing in

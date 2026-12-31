@@ -86,11 +86,11 @@ void picoctrl_engResetExceptionManager(
         );
 
 
-picodata_step_result_t picoctrl_getLastScheduledPU(
+pico_status_t picoctrl_getLastScheduledPU(
         picoctrl_Engine engine
         );
 
-picodata_step_result_t picoctrl_getLastProducedItemType(
+pico_status_t picoctrl_getLastProducedItemType(
         picoctrl_Engine engine
         );
 
