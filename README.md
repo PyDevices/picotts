@@ -27,7 +27,8 @@ sentences and prints how long each took.
   on a board without PSRAM raises `MemoryError` saying so before it
   allocates anything; the native `.mpy` can't tell, so it fails with a
   plain `MemoryError` when the allocation does. An ESP32-S3 or P4
-  with 8 MB or more is comfortable, and so is an RP2350 board with 8 MB of
+  with 8 MB or more has room for the data (an S3 also needs the block
+  below), and so does an RP2350 board with 8 MB of
   PSRAM, such as the Pimoroni Pico Plus 2 W, whose release firmware has it.
 - **On an ESP32-S3, room for the native code.** The `xtensawin` engine
   loads into one free block of about 145 KB of executable memory, which is
