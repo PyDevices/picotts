@@ -27,15 +27,10 @@ sentences and prints how long each took.
   `MemoryError` saying so before it allocates anything. An ESP32-S3 or P4
   with 8 MB or more is comfortable, and so is an RP2350 board with 8 MB of
   PSRAM, such as the Pimoroni Pico Plus 2 W, whose release firmware has it.
-- **Firmware built with picotts, or a native `.mpy` on stock MicroPython.** To build it into firmware, name the opt-in module:
-
-  ```bash
-  ./build.py --port esp32 --board ESP32_GENERIC_S3 --variant SPIRAM_OCT --modules all,picotts
-  ```
-
-  It adds about 170 KB of engine code to the image. MicroPython only: on
-  CircuitPython, use Adafruit's library, which is the same engine as a
-  native `.mpy`.
+- **Firmware built with picotts, or a native `.mpy` on stock MicroPython.**
+  [Building it into firmware](#build-it-into-firmware) adds about 170 KB of
+  engine code to the image. MicroPython only: on CircuitPython, use
+  Adafruit's library, which is the same engine as a native `.mpy`.
 - **The two en-US voice files.** Download `en_US_ta.bin` (650 KB) and
   `en_US_lh0_sg.bin` (777 KB) from the pinned URLs in
   [the voice manifest](voices/en-US.json). For picotts built into firmware,
@@ -45,7 +40,7 @@ sentences and prints how long each took.
 
   ```python
   import mip
-  mip.install("github:PyDevices/omnipython-builds/modules/picotts/voices/en-US.json")
+  mip.install("github:PyDevices/picotts/voices/en-US.json")
   ```
 
   For a native install, use the separate voice directory below.
@@ -71,8 +66,8 @@ omip.install("picotts", prompt=False)
 ```
 
 The index installs `_picotts.mpy` and its `picotts.mpy` wrapper together.
-Version 0.1.0 targets MicroPython v1.29.0 and provides x64 and Xtensa
-Windowed builds. The example also uses `audiocore`, `audiomixer`,
+The builds target MicroPython v1.29.0, for x64 (181.7 KB) and Xtensa
+Windowed (144.8 KB), which covers the ESP32-S3. The example also uses `audiocore`, `audiomixer`,
 `audiodev`, `multimer`, and a configured `board_peripherals.audio_out` role.
 
 On a stock board, copy both voice files to `/voices/picotts/`. On a
@@ -82,7 +77,7 @@ Wi-Fi board you can install them there with `mip`:
 import mip
 
 mip.install(
-    "github:PyDevices/omnipython-builds/modules/picotts/voices/en-US.json",
+    "github:PyDevices/picotts/voices/en-US.json",
     target="/voices",
 )
 ```
@@ -108,12 +103,14 @@ together, so PSRAM capacity alone is insufficient for this setup.
 Build with a MicroPython v1.29.0 checkout and `pyelftools` and `ar` installed:
 
 ```sh
-make -C modules/picotts/natmod MPY_DIR=/path/to/micropython ARCH=x64
+make -C natmod MPY_DIR=/path/to/micropython ARCH=x64
 ```
 
 The x64 build uses the host compiler; `ARCH=xtensawin` needs Espressif's
 Xtensa toolchain. A `picotts` package folder or `picotts.py` earlier on the
-module path takes precedence over the compiled wrapper. Look for releases tagged `picotts-v` to find the native assets.
+module path takes precedence over the compiled wrapper. Each
+[release](https://github.com/PyDevices/picotts/releases) carries the native
+files.
 
 ## On a desktop
 
@@ -153,9 +150,46 @@ to samples with `start(text)`, `render(buffer)`, `speaking`, `stop()` and
 your own player). [`tests/test_picotts.py`](tests/test_picotts.py) uses it
 that way.
 
+## Build it into firmware
+
+picotts is a MicroPython user C module, and this repository is its folder.
+Clone it, then name it in `USER_C_MODULES`:
+
+```bash
+make -C micropython/ports/esp32 submodules BOARD=ESP32_GENERIC_S3
+make -C micropython/ports/esp32 BOARD=ESP32_GENERIC_S3 BOARD_VARIANT=SPIRAM_OCT \
+    USER_C_MODULES="$PWD/picotts"
+```
+
+The unix port builds it the same way, for trying it on a PC:
+
+```bash
+make -C micropython/ports/unix submodules
+make -C micropython/ports/unix USER_C_MODULES="$PWD/picotts"
+```
+
+## Tests
+
+[`tests/test_picotts.py`](tests/test_picotts.py) renders speech with the real
+voice files and checks the API around it, on a MicroPython with picotts or on
+CPython with the `_picotts` extension.
+[`tests/fetch_voice.py`](tests/fetch_voice.py) downloads the voice files
+first. From this folder:
+
+```bash
+python3 tests/fetch_voice.py /tmp/voice
+MICROPYPATH=py micropython -X heapsize=12M tests/test_picotts.py /tmp/voice
+```
+
+[`tests/test_markup_bounds.c`](tests/test_markup_bounds.c) checks the engine's
+tokenizer stays inside its buffers; CI builds it with the address and
+undefined-behaviour sanitizers.
+
 ## Licence
 
 The engine is SVOX AG's, under the Apache License 2.0, and so are the voice
 files. [NOTICE](NOTICE) lists where every file came from;
 [third_party/svox/ORIGIN.txt](third_party/svox/ORIGIN.txt) lists every change
 made to the engine on its way here.
+
+OmniPython is made by [PyDevices](https://pydevices.com).

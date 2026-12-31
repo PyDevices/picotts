@@ -1,0 +1,116 @@
+# picotts from a bare clone: the engine as a user C module of stock
+# MicroPython's unix port, speaking with the real voice files; the tokenizer's
+# bounds under sanitizers; and the CPython extension on the three desktops,
+# through the same picotts.py and the same test. Firmware builds for the
+# chips are tested in omnipython-builds.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to a pull request cancels the run it supersedes. A push to main is
+# never cancelled: each one keeps its own record.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  MPY_TAG: v1.29.0
+
+jobs:
+  style:
+    uses: PyDevices/.github/.github/workflows/reusable-style-check.yml@publishing-v38
+
+  unix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: picotts
+
+      - name: Install the unix port's build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libffi-dev pkg-config
+
+      - name: MicroPython ${{ env.MPY_TAG }} and its mpy-cross
+        run: |
+          git clone --depth 1 --branch "$MPY_TAG" https://github.com/micropython/micropython.git mpy
+          make -C mpy/mpy-cross -j4
+          make -C mpy/ports/unix submodules
+
+      - name: Build the unix port with picotts
+        run: make -C mpy/ports/unix -j4 USER_C_MODULES="$GITHUB_WORKSPACE/picotts"
+
+      - name: Fetch the voice files named in voices/en-US.json
+        run: python3 picotts/tests/fetch_voice.py "$RUNNER_TEMP/voice"
+
+      - name: The engine speaks, and the API around it
+        env:
+          MICROPYPATH: picotts/py
+        run: timeout 300 mpy/ports/unix/build-standard/micropython -X heapsize=12M picotts/tests/test_picotts.py "$RUNNER_TEMP/voice"
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The tokenizer stays in bounds under sanitizers
+        run: |
+          svox=third_party/svox
+          cc -O1 -g -DPICO_PLATFORM=PICO_CIRCUITPY -ffunction-sections -fdata-sections \
+            -fsanitize=address,undefined -fno-sanitize-recover=all -Wl,--gc-sections \
+            tests/test_markup_bounds.c "$svox/picobase.c" "$svox/picoos.c" "$svox/picopal.c" \
+            -lm -o "$RUNNER_TEMP/test_markup_bounds"
+          timeout 30 "$RUNNER_TEMP/test_markup_bounds"
+
+  # The CPython extension (src/cpython/_picotts.c) on the three desktops: the
+  # same test as the unix port, through the same picotts.py.
+  cpython:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Build _picotts in place
+        run: |
+          python -m pip install setuptools
+          python - build_ext --inplace <<'PY'
+          import glob, os
+          from setuptools import Extension, setup
+          setup(name="picotts-test", ext_modules=[Extension(
+              "_picotts",
+              ["src/cpython/_picotts.c"] + sorted(glob.glob("third_party/svox/*.c")),
+              include_dirs=["third_party/svox"],
+              define_macros=[("PICO_PLATFORM", "PICO_CIRCUITPY")],
+              # The engine is third-party C, left as it came: its warnings are off.
+              extra_compile_args=["/w"] if os.name == "nt" else ["-w"],
+          )])
+          PY
+
+      - name: Fetch the voice files named in voices/en-US.json
+        run: python tests/fetch_voice.py "$RUNNER_TEMP/voice"
+
+      - name: The engine speaks, and the API around it
+        env:
+          PYTHONPATH: .${{ runner.os == 'Windows' && ';' || ':' }}py
+        run: python tests/test_picotts.py "$RUNNER_TEMP/voice"
